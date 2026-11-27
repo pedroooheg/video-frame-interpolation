@@ -101,7 +101,7 @@
 \autor{Pedro Henrique Gomes}
 \local{São Paulo}
 \data{2026}
-\orientador{Prof. Afonso Brandão}
+\orientador{Prof. Afonso César Lelis Brandão}
 
 \instituicao{%
   SENAC -- Serviço Nacional de Aprendizagem Comercial
@@ -150,7 +150,7 @@
 % RESUMO
 % ---------------------------------------------------------------
 \begin{resumo}
-Monitores e televisores modernos exibem mais quadros por segundo do que grande parte dos vídeos contém. A interpolação de quadros gera imagens intermediárias para reduzir essa diferença, mas os modelos de aprendizado profundo usados nessa tarefa exigem muito tempo de processamento e memória de vídeo (VRAM), o que dificulta sua execução em placas gráficas de uso doméstico. Este trabalho verificou se a execução do modelo SepConv++ em um motor nativo em C++ e CUDA reduz o tempo por quadro e o consumo de VRAM em uma GPU de 8 GB, sem perda de qualidade, em comparação com a implementação original em Python e PyTorch. As duas implementações processaram o mesmo trecho de vídeo em resoluções de 720p a 2160p, e a qualidade também foi avaliada em dois conjuntos de referência. A primeira versão do motor reduziu o tempo em cerca de um quarto, com a mesma qualidade, mas consumiu mais VRAM que a implementação original. O consumo só caiu após ajustes no alocador de memória e o uso de meia precisão numérica: em 1080p, o motor passou a levar menos da metade do tempo, com cerca de um terço a menos de VRAM, e manteve a vantagem quando a implementação original também usou meia precisão. O processamento em blocos permitiu ainda tratar vídeos em 2160p dentro do limite de memória da GPU. Conclui-se que a transposição para C++ reduz o tempo de processamento, mas que a economia de memória não decorre da troca de linguagem: ela depende de decisões explícitas sobre o uso de memória e a precisão numérica, que o motor nativo torna controláveis.
+Monitores e televisores modernos exibem mais quadros por segundo do que grande parte dos vídeos contém. A interpolação de quadros gera imagens intermediárias para reduzir essa diferença, mas os modelos de aprendizado profundo usados nessa tarefa exigem muito tempo de processamento e memória de vídeo (VRAM), o que dificulta sua execução em placas gráficas de uso doméstico. Este trabalho verificou se a execução do modelo SepConv++ em um motor nativo em C++ e CUDA reduz o tempo por quadro e o consumo de VRAM em uma GPU de 8 GB, sem perda de qualidade, em comparação com a implementação original em Python e PyTorch. As duas implementações processaram o mesmo trecho de vídeo em resoluções de 720p a 2160p, e a qualidade também foi avaliada em dois conjuntos de referência. A primeira versão do motor reduziu o tempo em cerca de um quarto (de 404,9 ms para 305,5 ms por quadro em 1080p), com a mesma qualidade, mas consumiu mais VRAM que a implementação original (6.648 MiB contra 4.585 MiB). O consumo só ficou abaixo do da implementação original sem aumentar o tempo após ajustes no alocador de memória e o uso de meia precisão numérica: em 1080p, o motor passou a levar menos da metade do tempo (183,0 ms contra 406,3 ms por quadro), com cerca de um terço a menos de VRAM (3.049 MiB contra 4.582 MiB), e manteve a vantagem quando a implementação original também usou meia precisão. O processamento em blocos, combinado à meia precisão, permitiu ainda tratar vídeos em 2160p dentro do limite de memória da GPU, com 1,19 s por quadro, contra 66,6 s da implementação original. Conclui-se que a transposição para C++ reduz o tempo de processamento, mas que a economia de memória não decorre da troca de linguagem: ela depende de decisões explícitas sobre o uso de memória e a precisão numérica, que o motor nativo torna controláveis.
 
 \vspace{\onelineskip}
 
@@ -160,7 +160,7 @@ Monitores e televisores modernos exibem mais quadros por segundo do que grande p
 
 \begin{resumo}[Abstract]
  \begin{otherlanguage*}{english}
-Modern monitors and televisions display more frames per second than a large share of videos contain. Frame interpolation generates intermediate images to reduce this gap, but the deep learning models used for this task demand a great deal of processing time and video memory (VRAM), which makes them hard to run on consumer graphics cards. This work verified whether running the SepConv++ model on a native C++ and CUDA engine reduces the time per frame and the VRAM usage on an 8 GB GPU, without loss of quality, compared with the original Python and PyTorch implementation. Both implementations processed the same video excerpt at resolutions from 720p to 2160p, and quality was also evaluated on two reference datasets. The first version of the engine reduced the time by about a quarter, with the same quality, but used more VRAM than the original implementation. Memory usage only dropped after adjusting the memory allocator and using half numerical precision: at 1080p, the engine took less than half the time, with about one third less VRAM, and kept its advantage when the original implementation also used half precision. Tiled processing also made it possible to handle 2160p videos within the memory limit of the GPU. It is concluded that moving to C++ reduces processing time, but that memory savings do not follow from the change of language: they depend on explicit decisions about memory usage and numerical precision, which the native engine makes controllable.
+Modern monitors and televisions display more frames per second than a large share of videos contain. Frame interpolation generates intermediate images to reduce this gap, but the deep learning models used for this task demand a great deal of processing time and video memory (VRAM), which makes them hard to run on consumer graphics cards. This work verified whether running the SepConv++ model on a native C++ and CUDA engine reduces the time per frame and the VRAM usage on an 8 GB GPU, without loss of quality, compared with the original Python and PyTorch implementation. Both implementations processed the same video excerpt at resolutions from 720p to 2160p, and quality was also evaluated on two reference datasets. The first version of the engine reduced the time by about a quarter (from 404.9 ms to 305.5 ms per frame at 1080p), with the same quality, but used more VRAM than the original implementation (6,648 MiB versus 4,585 MiB). Memory usage only fell below that of the original implementation without increasing the time after adjusting the memory allocator and using half numerical precision: at 1080p, the engine took less than half the time (183.0 ms versus 406.3 ms per frame), with about one third less VRAM (3,049 MiB versus 4,582 MiB), and kept its advantage when the original implementation also used half precision. Tiled processing, combined with half precision, also made it possible to handle 2160p videos within the memory limit of the GPU, at 1.19 s per frame versus 66.6 s for the original implementation. It is concluded that moving to C++ reduces processing time, but that memory savings do not follow from the change of language: they depend on explicit decisions about memory usage and numerical precision, which the native engine makes controllable.
 
    \vspace{\onelineskip}
 
@@ -226,7 +226,6 @@ RGB   & \textit{Red, Green, Blue} (ordem dos canais de cor) \\
 SIMT  & \textit{Single Instruction, Multiple Threads} \\
 SM    & \textit{Streaming Multiprocessor} \\
 SSIM  & \textit{Structural Similarity Index} \\
-TCC   & Trabalho de Conclusão de Curso \\
 TF32  & \textit{TensorFloat-32} \\
 VFI  & \textit{Video Frame Interpolation} (Interpolação de Quadros de Vídeo) \\
 VIF   & \textit{Visual Information Fidelity} \\
@@ -347,7 +346,7 @@ A escolha pela investigação de algoritmos de interpolação baseados em Convol
 
 A delimitação experimental em GPUs de consumo dotadas de 8 GB de VRAM fundamenta-se na representatividade desse perfil de hardware entre usuários domésticos. Segundo dados da \textit{Steam Hardware \& Software Survey} \cite{SteamSurvey2026}, placas gráficas com 8 GB de memória representam aproximadamente 26\% das configurações ativas no mercado consumidor. Embora modelos corporativos e GPUs de alto desempenho (com 16 GB a 80 GB de VRAM) tenham registrado avanço, a faixa de 8 GB constitui o principal gargalo físico para a execução de modelos densos de inteligência artificial fora de \textit{data centers}.
 
-Sob a perspectiva da Ciência da Computação e da Engenharia de Software, este trabalho justifica-se pela análise do custo imposto por \textit{frameworks} de alto nível (como Python e PyTorch). Embora adequados para as fases de treinamento e prototipagem, esses ambientes acrescentam camadas entre a aplicação e a GPU, como o despacho de operações pelo interpretador e as alocações dinâmicas gerenciadas pelo alocador do \textit{framework}, cujo efeito sobre a latência e a memória não é conhecido de antemão. Supõe-se que, ao transpor a etapa de inferência do modelo SepConv para um ambiente nativo em C++, integrado à API do ONNX Runtime e a um \textit{kernel} próprio em CUDA, seja possível exercer um controle explícito sobre a alocação de memória na VRAM. Essa suposição é tratada como hipótese e verificada experimentalmente na Seção~\ref{sec:resultados}.
+Sob a perspectiva da Ciência da Computação e da Engenharia de Software, este trabalho justifica-se pela análise do custo imposto por \textit{frameworks} de alto nível (como Python e PyTorch). Embora adequados para as fases de treinamento e prototipagem, esses ambientes acrescentam camadas entre a aplicação e a GPU, como o despacho de operações pelo interpretador e as alocações dinâmicas gerenciadas pelo alocador do \textit{framework}, cujo efeito sobre a latência e a memória não é conhecido de antemão. Supõe-se que, ao transpor a etapa de inferência do modelo SepConv para um ambiente nativo em C++, integrado à API do ONNX Runtime e a um \textit{kernel} próprio em CUDA, seja possível exercer um controle explícito sobre a alocação de memória na VRAM. Essa suposição é tratada como hipótese e verificada experimentalmente na Seção~\ref{sec:resultados}. Os trabalhos correlatos (Seção~\ref{sec:trabalhos_relacionados}) concentram-se na qualidade da interpolação e na arquitetura dos modelos, e não avaliam como a forma de execução, isto é, a linguagem, o mecanismo de inferência e o gerenciamento de memória, afeta a latência e o consumo de VRAM em GPUs de consumo. Essa é a lacuna investigada por este trabalho.
 
 Assim, o estudo verifica na prática se o controle direto da memória da GPU, aliado à otimização de baixo nível, permite contornar o limite físico de memória, oferecendo um ponto de equilíbrio entre a qualidade visual da interpolação e a eficiência computacional em sistemas comerciais de consumo.
 
@@ -770,7 +769,7 @@ A metodologia combina a extração hierárquica de características com mecanism
 
 Os resultados experimentais demonstraram melhorias na preservação da consistência temporal e na qualidade visual dos quadros sintetizados quando comparados a métodos anteriores de interpolação. Em particular, os autores reportam redução de artefatos em regiões com movimentos rápidos e melhor reconstrução de detalhes estruturais.
 
-Entretanto, a arquitetura proposta prioriza a qualidade visual e a robustez da representação de movimento, sem foco específico na redução do consumo de memória ou na otimização da inferência para hardware de consumo. O presente trabalho diferencia-se ao investigar experimentalmente como a separabilidade de kernels e a inferência desacoplada via ONNX Runtime podem contribuir para reduzir a latência e o consumo de VRAM em GPUs comerciais, mantendo níveis aceitáveis de fidelidade visual.
+Entretanto, a arquitetura proposta prioriza a qualidade visual e a robustez da representação de movimento, sem foco específico na redução do consumo de memória ou na otimização da inferência para hardware de consumo. O presente trabalho diferencia-se ao investigar experimentalmente como a forma de execução do modelo, com inferência desacoplada via ONNX Runtime, afeta a latência e o consumo de VRAM em GPUs comerciais, mantendo a fidelidade visual da implementação original.
 
 
 \subsection{Trabalho 3: RAFT: Recurrent All-Pairs Field Transforms for Optical Flow}
@@ -781,17 +780,17 @@ Entretanto, a arquitetura proposta prioriza a qualidade visual e a robustez da r
 
 \begin{table}[H]
     \centering
-    \caption{Comparação entre trabalhos relacionados e a abordagem proposta}
+    \caption{Comparação entre trabalhos relacionados e a abordagem desenvolvida}
     \label{tab:trabalhos_relacionados}
     \begin{tabularx}{\textwidth}{X|X|X|X}
         \toprule
         \textbf{Autor} & \textbf{Artigo} & \textbf{Estratégia} & \textbf{Limitação / Diferencial} \\
         \midrule
-        Teed e Deng (2020) & RAFT: Recurrent All-Pairs Field Transforms for Optical Flow & Fluxo óptico recorrente com atualização iterativa & Elevado custo computacional e alto consumo de VRAM. \\
+        \citeonline{Teed2020} & RAFT: Recurrent All-Pairs Field Transforms for Optical Flow & Fluxo óptico recorrente com atualização iterativa & Elevado custo computacional e alto consumo de VRAM. \\
         \midrule
-        Niklaus et al. (2021) & Revisiting Adaptive Convolutions for Video Frame Interpolation & Convoluções adaptativas separáveis com refinamentos na estimativa dos \textit{kernels} (SepConv++) & Execução dependente do \textit{framework} PyTorch. \\
+        \citeonline{Niklaus2021} & Revisiting Adaptive Convolutions for Video Frame Interpolation & Convoluções adaptativas separáveis com refinamentos na estimativa dos \textit{kernels} (SepConv++) & Execução dependente do \textit{framework} PyTorch. \\
         \midrule
-        Han et al. (2024) & Motion-Aware Video Frame Interpolation & Modelagem de movimento multi-escala com pirâmide hierárquica e fluxo intermediário & Maior complexidade arquitetural devido ao processamento multiescala. \\
+        \citeonline{HAN2024106433} & Motion-Aware Video Frame Interpolation & Modelagem de movimento multi-escala com pirâmide hierárquica e fluxo intermediário & Maior complexidade arquitetural devido ao processamento multiescala. \\
         \midrule
         \rowcolor{senacblue!15}
         \textbf{Este Trabalho} & \textbf{Inferência SepConv em C++/CUDA} & \textbf{Inferência nativa via ONNX Runtime e \textit{kernels} CUDA} & \textbf{Análise de latência e uso de VRAM.} \\
@@ -886,13 +885,13 @@ Os limiares numéricos foram fixados durante a revisão do texto, após a primei
 \section{Detalhes da implementação}
 \label{sec:detalhes_implementacao}
 
-Esta seção apresenta a solução desenvolvida: o modelo utilizado, a arquitetura do motor de inferência, a exportação do modelo para ONNX e a implementação em C++ e CUDA, incluindo a verificação de sua equivalência com a implementação original e as duas versões seguintes do motor.
+Esta seção apresenta a solução desenvolvida: o modelo utilizado, a arquitetura do motor de inferência, a exportação do modelo para ONNX e a implementação em C++ e CUDA, incluindo a verificação de sua equivalência com a implementação original e as duas versões seguintes do motor. O código-fonte do motor, os \textit{scripts} de medição e os resultados de todas as baterias estão disponíveis no repositório \url{https://github.com/pedroooheg/sepconv-cuda-inference}; a organização do repositório e a versão utilizada nos resultados são descritas no Apêndice~\ref{ap:repositorio}.
 
 % ---------------------------------------------------------------
-\subsection{Solução Proposta e Arquitetura}
+\subsection{Solução Desenvolvida e Arquitetura}
 \label{sec:solucao}
 
-A solução proposta para investigar a viabilidade técnica e a eficiência das convoluções adaptativas separáveis consiste no desenvolvimento de um motor de inferência customizado para Interpolação de Quadros de Vídeo (VFI). O foco é transpor a etapa de inferência do modelo SepConv para um ambiente otimizado em GPU.
+A solução desenvolvida para investigar a viabilidade técnica e a eficiência das convoluções adaptativas separáveis consiste no desenvolvimento de um motor de inferência customizado para Interpolação de Quadros de Vídeo (VFI). O foco é transpor a etapa de inferência do modelo SepConv para um ambiente otimizado em GPU.
 
 \subsubsection{Modelo utilizado}
 \label{sec:modelo_utilizado}
@@ -1613,6 +1612,8 @@ O motor em FP16 com o quadro inteiro é a primeira configuração a atender os t
 
 Em 1440p e 2160p, a terceira versão amplia o que a segunda havia mostrado. O motor em FP16 com o quadro inteiro processa 1440p sem saturar a VRAM, 4,1 vezes mais rápido que a \textit{baseline}, e o motor em FP16 com blocos de 1024 pixels processa 2160p com 3,1 GB, em 1,19 s por quadro. Em síntese, os resultados indicam que a redução de latência decorre da forma de execução, presente desde a primeira versão, em FP32, e é ampliada pela precisão numérica. Já a redução de memória decorre de decisões explícitas de gerenciamento: desativar o padrão de memória do ONNX Runtime, reduzir a precisão e, nas resoluções em que o quadro inteiro não cabe, processar em blocos.
 
+Em relação aos trabalhos correlatos (Seção~\ref{sec:trabalhos_relacionados}), \citeonline{Teed2020} e \citeonline{HAN2024106433} buscam maior precisão na representação do movimento com arquiteturas mais elaboradas, como os volumes de correlação entre todos os pares de pixels do RAFT e o processamento multiescala de Han et al., sem tratar do consumo de memória nem da execução em GPUs de consumo. Este trabalho não executou esses modelos e, portanto, não compara o seu custo ao do SepConv++. Os resultados mostram, porém, que mesmo um modelo mais contido, baseado em \textit{kernels}, esgota a VRAM de uma GPU de 8 GB a partir de 1440p quando executado com o quadro inteiro em FP32, e que é a forma de execução que determina se ele cabe na memória. Por outro lado, a queda de qualidade observada em 2160p (Seção~\ref{sec:res_fidelidade}), atribuída, como hipótese, ao alcance limitado dos filtros, é o tipo de limitação que abordagens multiescala, como a de \citeonline{HAN2024106433} e a de \citeonline{Wijma2021}, procuram resolver, ao custo de maior complexidade. As técnicas de execução avaliadas aqui, isto é, o ajuste do alocador, a meia precisão e o processamento em blocos, não são específicas do SepConv++ e poderiam, em princípio, ser aplicadas a esses modelos, o que não foi verificado.
+
 % ===============================================================
 % CAPÍTULO 4 - CONCLUSÃO
 % ===============================================================
@@ -1629,9 +1630,9 @@ Os objetivos específicos da Seção~\ref{sec:objetivos} foram atingidos da segu
 \begin{enumerate}
     \item \textbf{Equivalência}: o motor integra a leitura de vídeo pela OpenCV, a inferência pelo ONNX Runtime com \textit{I/O binding} e um \textit{kernel} CUDA próprio, e sua saída é numericamente equivalente à da implementação original (93,67 dB de PSNR entre as saídas). Para isso, foi necessário corrigir a exportação do modelo para ONNX, de modo a aceitar resoluções arbitrárias;
     \item \textbf{Latência}: a primeira versão reduziu o tempo por quadro em cerca de 24\% em 720p e 1080p (de 404,9 ms para 305,5 ms em 1080p), atendendo ao critério H1. A partir de 1440p, a saturação da VRAM inverteu o resultado: essa versão ficou mais lenta que a \textit{baseline} e falhou em 2160p;
-    \item \textbf{VRAM}: a primeira versão consumiu cerca de 45\% mais memória que a \textit{baseline} e não atendeu ao critério H2, que só foi atendido na terceira versão, em FP16. Essa versão processou 1440p com o quadro inteiro sem saturar a VRAM, 4,1 vezes mais rápido que a \textit{baseline}, e 2160p, com blocos de 1024 pixels, em 1,19 s por quadro com 3,1 GB;
+    \item \textbf{VRAM}: a primeira versão consumiu cerca de 45\% mais memória que a \textit{baseline} e não atendeu ao critério H2. Os blocos de 512 e de 256 pixels da segunda versão atenderam a H2, mas não a H1; os dois critérios só foram atendidos juntos na terceira versão, em FP16. Essa versão processou 1440p com o quadro inteiro sem saturar a VRAM, 4,1 vezes mais rápido que a \textit{baseline}, e 2160p, com blocos de 1024 pixels, em 1,19 s por quadro com 3,1 GB;
     \item \textbf{Fidelidade}: o critério H3 foi atendido nas três versões, com resultados equivalentes aos da implementação original no vídeo de teste, no Middlebury e no Vimeo-90K;
-    \item \textbf{Fontes do consumo}: o padrão de memória do ONNX Runtime foi a principal fonte da memória excedente, e sua desativação reduziu o pico em 1080p em 29\%, sem custo de tempo. O processamento em blocos fez o pico depender do tamanho do bloco (no máximo 2.407 MiB com blocos de 512 pixels, mesmo em 2160p) e superou a \textit{baseline} em 1440p e 2160p. Em 720p e 1080p, porém, o reprocessamento das margens aumentou a latência, e nenhuma configuração em blocos atendeu aos critérios de latência e de memória ao mesmo tempo;
+    \item \textbf{Fontes do consumo}: o padrão de memória do ONNX Runtime foi a principal fonte da memória excedente, e sua desativação reduziu o pico em 1080p em 29\%, sem custo de tempo. O processamento em blocos fez o pico depender do tamanho do bloco (no máximo 2.407 MiB com blocos de 512 pixels, mesmo em 2160p) e, com blocos de 1024 e de 512 pixels, superou a \textit{baseline} em 1440p e 2160p. Em 720p e 1080p, porém, o reprocessamento das margens aumentou a latência, e nenhuma configuração em blocos atendeu aos critérios de latência e de memória ao mesmo tempo;
     \item \textbf{Forma de execução e precisão}: na mesma precisão, o motor é cerca de 24\% mais rápido em FP32 e 40\% em FP16, e a meia precisão reduz o tempo em cerca de 25\% no PyTorch e 40\% no motor. O ganho total de 55\% resulta, portanto, dos dois fatores.
 \end{enumerate}
 
@@ -1711,15 +1712,44 @@ Como lição do processo, a comparação do consumo de memória depende de como 
 % ---------------------------------------------------------------
 % APÊNDICES (se necessário)
 % ---------------------------------------------------------------
-% \begin{apendicesenv}
-% \partapendices
-%
-% \chapter{Nome do Apêndice}
-% \label{ap:apendice1}
-%
-% Conteúdo do apêndice (material elaborado pelo próprio autor).
-%
-% \end{apendicesenv}
+\begin{apendicesenv}
+\partapendices
+
+\chapter{Repositório do código e dos resultados}
+\label{ap:repositorio}
+
+O código-fonte do motor, os \textit{scripts} de medição e de análise e os resultados de todas as baterias estão disponíveis no repositório \url{https://github.com/pedroooheg/sepconv-cuda-inference}. Os resultados apresentados neste trabalho correspondem à versão do \textit{commit} \texttt{1652dd0}. Os vídeos de teste e os pesos do modelo não são versionados, por direitos autorais e por tamanho; o repositório descreve como exportar os modelos ONNX a partir dos pesos originais e como preparar os vídeos de teste. A Tabela~\ref{tab:repositorio} relaciona as principais pastas às seções deste trabalho.
+
+\begin{table}[H]
+\centering
+\caption{Organização do repositório do código e dos resultados}
+\label{tab:repositorio}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{7.2cm}Y@{}}
+\toprule
+\textbf{Pasta} & \textbf{Conteúdo} \\
+\midrule
+\texttt{original/} & Código e pesos de referência de \citeonline{Niklaus2021}, usados como \textit{baseline} \\
+\texttt{implementacao/motor\_cpp/} & Motor C++/CUDA (Seção~\ref{sec:implementacao_motor}) \\
+\texttt{implementacao/exportacao\_onnx/} & Exportação e validação do modelo ONNX (Seção~\ref{sec:exportacao_onnx}) \\
+\texttt{implementacao/tiling/} & Estudo da margem do processamento em blocos (Seção~\ref{sec:tiling}) \\
+\texttt{implementacao/alocador/} & Estudo das opções do alocador do ONNX Runtime (Seção~\ref{sec:fp16}) \\
+\texttt{implementacao/fp16/} & Conversão dos modelos para meia precisão (Seção~\ref{sec:fp16}) \\
+\texttt{implementacao/avaliacao/} & Execução das baterias, medição da \textit{baseline}, métricas de fidelidade e gráficos \\
+\midrule
+\texttt{resultados/testes\_gta/2026-10-12\_18-41/} & Primeira versão do motor (Tabela~\ref{tab:resultados_gta}) \\
+\texttt{resultados/testes\_gta/2026-11-01\_20-15/} & Processamento em blocos (Tabela~\ref{tab:resultados_blocos}) \\
+\texttt{resultados/testes\_gta/2026-11-01\_22-09/} & Alocador ajustado e meia precisão (Tabela~\ref{tab:resultados_fp16}) \\
+\texttt{resultados/testes\_python\_fp16/2026-11-05\_21-09/} & Quatro combinações (Tabela~\ref{tab:quatro_combinacoes}) \\
+\texttt{resultados/alocador/} & Opções do alocador (Tabela~\ref{tab:alocador}) \\
+\texttt{resultados/tiling/} & Escolha da margem (Tabela~\ref{tab:margem}) \\
+\texttt{resultados/conjuntos/2026-11-01\_22-37/} & Middlebury e Vimeo-90K (Tabela~\ref{tab:conjuntos}) \\
+\bottomrule
+\end{tabularx}
+\legend{Fonte: Elaborado pelo autor (2026)}
+\end{table}
+
+\end{apendicesenv}
 
 % ---------------------------------------------------------------
 % ANEXOS (se necessário)
