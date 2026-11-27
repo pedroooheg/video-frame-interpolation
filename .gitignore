@@ -30,3 +30,11 @@ out/
 # Arquivos do sistema
 .DS_Store
 Thumbs.db
+
+# Auxiliares do Beamer
+*.nav
+*.snm
+*.vrb
+
+# Slides antigos do TCC1 (fora da entrega do TCC2)
+slides_tcc*.pdf

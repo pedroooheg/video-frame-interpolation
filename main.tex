@@ -627,7 +627,7 @@ Ao forçar essa estrutura, o algoritmo garante por construção que o kernel res
 
 A execução de modelos profundos de visão computacional em hardware de consumo é limitada pelo tráfego de dados e pela largura de banda de memória. Segundo a teoria arquitetural de \citeonline{Hennessy2022}, os sistemas computacionais modernos enfrentam o fenômeno denominado \textit{Memory Wall} (Muro da Memória), caracterizado pela disparidade entre o crescimento da capacidade de processamento aritmético e o aumento da largura de banda dos barramentos de memória. Como consequência, em aplicações intensivas em dados, o tempo despendido na movimentação de tensores entre a memória principal e as unidades lógicas frequentemente supera o tempo de execução das operações matemáticas \cite{Hennessy2022}.
 
-Em Unidades de Processamento Gráfico (GPUs), essa restrição exige estratégias rigorosas de alocação e acesso. Conforme aponta \citeonline{Kirk2023}, a vazão máxima de processamento de uma GPU depende de acessos à memória global efetuados de forma contígua e coalescida. Transferências frequentes pelo barramento PCI Express (PCIe) ou realocações dinâmicas de estruturas intermediárias na memória de vídeo (VRAM) introduzem contenção de barramento e paralisam os núcleos de processamento. Esse cenário torna-se crítico em GPUs comerciais limitadas a 8 GB de VRAM, que representam a configuração mais difundida entre usuários de computadores pessoais \cite{SteamSurvey2026}. Nesses ambientes, a redução do \textit{footprint} espacial da inferência, obtida ao estimar $2N$ coeficientes separáveis por pixel em vez de $N^2$, é um requisito de engenharia para evitar o esgotamento do limite físico de memória. A Figura~\ref{fig:host_device} resume essa organização e o papel do barramento PCIe entre as duas memórias.
+Em Unidades de Processamento Gráfico (GPUs), essa restrição exige estratégias rigorosas de alocação e acesso. Conforme aponta \citeonline{Kirk2023}, a vazão máxima de processamento de uma GPU depende de acessos à memória global efetuados de forma contígua e coalescida. Transferências frequentes pelo barramento PCI Express (PCIe) ou realocações dinâmicas de estruturas intermediárias na memória de vídeo (VRAM) introduzem contenção de barramento e paralisam os núcleos de processamento. Esse cenário torna-se crítico em GPUs comerciais limitadas a 8 GB de VRAM, que representam uma das configurações mais difundidas entre usuários de computadores pessoais \cite{SteamSurvey2026}. Nesses ambientes, a redução do \textit{footprint} espacial da inferência, obtida ao estimar $2N$ coeficientes separáveis por pixel em vez de $N^2$, é um requisito de engenharia para evitar o esgotamento do limite físico de memória. A Figura~\ref{fig:host_device} resume essa organização e o papel do barramento PCIe entre as duas memórias.
 
 \begin{figure}[H]
     \centering
@@ -642,7 +642,7 @@ Em Unidades de Processamento Gráfico (GPUs), essa restrição exige estratégia
 
 Para mitigar os tempos de espera da VRAM e gerenciar milhares de rotinas simultâneas, as arquiteturas de GPU empregam o modelo de execução \textit{Single Instruction, Multiple Threads} (SIMT) \cite{Kirk2023}. Diferente do paradigma das CPUs, voltado à redução da latência de instruções sequenciais via memórias \textit{cache} complexas, o modelo SIMT prioriza a vazão total de dados (\textit{throughput}) por meio do paralelismo massivo em nível de dados \cite{Kirk2023, Hennessy2022}.
 
-Sob esse modelo, o hardware organiza as \textit{threads} de execução em grupos lógicos e síncronos denominados \textit{warps} (compostos tipicamente por 32 \textit{threads}) \cite{Kirk2023, NvidiaCUDA2025}. O controlador da GPU emite uma única instrução que é executada simultaneamente por todas as \textit{threads} do \textit{warp}, operando sobre diferentes posições de memória ou pixels da imagem \cite{Kirk2023}. No contexto do processamento de vídeo e das convoluções adaptativas, esse modelo oferece três vantagens estruturais \cite{Gonzalez2009, Kirk2023}:
+Sob esse modelo, o hardware organiza as \textit{threads} de execução em grupos lógicos e síncronos denominados \textit{warps} (compostos tipicamente por 32 \textit{threads}) \cite{Kirk2023, NvidiaCUDA2025}. O controlador da GPU emite uma única instrução que é executada simultaneamente por todas as \textit{threads} do \textit{warp}, operando sobre diferentes posições de memória ou pixels da imagem \cite{Kirk2023}. No contexto do processamento de vídeo e das convoluções adaptativas, esse modelo oferece três vantagens estruturais \cite{Kirk2023}:
 
 \begin{enumerate}
     \item \textbf{Mapeamento 1:1 de Dados e \textit{Threads}:} A matriz da imagem é particionada diretamente na grade de execução, atribuindo pixels ou vetores unidimensionais de filtros a \textit{threads} específicas, eliminando o \textit{overhead} de laços (\textit{loops}) sequenciais de varredura;
@@ -663,7 +663,7 @@ A Figura~\ref{fig:simt} ilustra o mapeamento adotado no motor deste trabalho: um
 \subsection{Processamento de Baixo Nível e a Plataforma CUDA}
 \label{sec:plataforma_cuda}
 
-A exploração eficiente do modelo SIMT requer interfaces de programação que permitam o controle direto sobre os Multiprocessadores Fluxáveis (SMs, do inglês \textit{Streaming Multiprocessors}) da GPU. A plataforma de computação paralela CUDA (\textit{Compute Unified Device Architecture}) fornece extensões à linguagem C++ para a construção de \textit{kernels}, funções executadas paralelamente no dispositivo através de uma hierarquia bidimensional de blocos e \textit{grids} de \textit{threads} \cite{NvidiaCUDA2025}.
+A exploração eficiente do modelo SIMT requer interfaces de programação que permitam o controle direto sobre os multiprocessadores de \textit{streaming} (SMs, do inglês \textit{Streaming Multiprocessors}) da GPU. A plataforma de computação paralela CUDA (\textit{Compute Unified Device Architecture}) fornece extensões à linguagem C++ para a construção de \textit{kernels}, funções executadas paralelamente no dispositivo através de uma hierarquia bidimensional de blocos e \textit{grids} de \textit{threads} \cite{NvidiaCUDA2025}.
 
 Um motor de inferência nativo em C++ e CUDA oferece, em princípio, as seguintes possibilidades frente a \textit{frameworks} de alto nível (como PyTorch), que introduzem camadas de abstração e alocações dinâmicas na memória gráfica:
 
@@ -740,7 +740,7 @@ A saída do VMAF é mapeada em uma escala de 0 a 100, onde valores próximos a 1
 
 \vspace{0.3cm}
 
-A utilização conjunta de PSNR, SSIM e VMAF permite avaliar a precisão numérica, a qualidade estrutural e a fidelidade perceptual da sequência gerada. Dessa forma, torna-se possível analisar os impactos das otimizações propostas neste trabalho não apenas sobre a latência e o consumo de memória, mas também sobre a fidelidade visual e a fluidez temporal dos quadros sintetizados.
+A utilização conjunta de PSNR, SSIM e VMAF permite avaliar a precisão numérica, a qualidade estrutural e a fidelidade perceptual da sequência gerada. Dessa forma, torna-se possível analisar os impactos das otimizações desenvolvidas neste trabalho não apenas sobre a latência e o consumo de memória, mas também sobre a fidelidade visual e a fluidez temporal dos quadros sintetizados.
 
 \subsection{Mensuração de Desempenho Computacional}
 
@@ -1718,7 +1718,7 @@ Como lição do processo, a comparação do consumo de memória depende de como 
 \chapter{Repositório do código e dos resultados}
 \label{ap:repositorio}
 
-O código-fonte do motor, os \textit{scripts} de medição e de análise e os resultados de todas as baterias estão disponíveis no repositório \url{https://github.com/pedroooheg/sepconv-cuda-inference}. Os resultados apresentados neste trabalho correspondem à versão do \textit{commit} \texttt{1652dd0}. Os vídeos de teste e os pesos do modelo não são versionados, por direitos autorais e por tamanho; o repositório descreve como exportar os modelos ONNX a partir dos pesos originais e como preparar os vídeos de teste. A Tabela~\ref{tab:repositorio} relaciona as principais pastas às seções deste trabalho.
+O código-fonte do motor, os \textit{scripts} de medição e de análise e os resultados de todas as baterias estão disponíveis no repositório \url{https://github.com/pedroooheg/sepconv-cuda-inference}. A versão final do código e dos resultados deste trabalho é a marcada pela \textit{tag} \texttt{tcc2-final} (\textit{commit} \texttt{28151e0}). As dependências Python dos \textit{scripts} estão fixadas em \texttt{implementacao/requirements.txt}. Os vídeos de teste e os pesos do modelo não são versionados, por direitos autorais e por tamanho; o repositório descreve como exportar os modelos ONNX a partir dos pesos originais e como preparar os vídeos de teste. A Tabela~\ref{tab:repositorio} relaciona as principais pastas às seções deste trabalho.
 
 \begin{table}[H]
 \centering
@@ -1744,6 +1744,7 @@ O código-fonte do motor, os \textit{scripts} de medição e de análise e os re
 \texttt{resultados/alocador/} & Opções do alocador (Tabela~\ref{tab:alocador}) \\
 \texttt{resultados/tiling/} & Escolha da margem (Tabela~\ref{tab:margem}) \\
 \texttt{resultados/conjuntos/2026-11-01\_22-37/} & Middlebury e Vimeo-90K (Tabela~\ref{tab:conjuntos}) \\
+\texttt{resultados/validacao\_onnx/} & Validação da exportação ONNX por resolução, repetida com semente fixa e incluindo 1440p \\
 \bottomrule
 \end{tabularx}
 \legend{Fonte: Elaborado pelo autor (2026)}
