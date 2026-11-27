@@ -490,32 +490,50 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Desenvolvimento}{Arquitetura do motor: diagrama de sequência (UML)}
+\begin{frame}{Desenvolvimento}{Arquitetura do motor: diagrama de componentes (UML)}
   \centering
-  \begin{tikzpicture}[x=1cm,y=0.88cm,
-      ator/.style={draw=senacblue,fill=senacblue!12,rounded corners=2pt,minimum width=2.6cm,minimum height=0.55cm,font=\scriptsize\bfseries,align=center},
-      msg/.style={->,>=stealth,thick,senacblue},
-      ret/.style={->,>=stealth,dashed,senacblue},
-      rot/.style={font=\scriptsize,above,inner sep=1.5pt}]
-    \foreach \x/\nome in {0/OpenCV, 3.6/Motor C++, 7.8/GPU: \textit{kernels} CUDA, 12/ONNX Runtime} {
-      \node[ator] at (\x,0) {\nome};
-      \draw[gray!70,dashed] (\x,-0.35) -- (\x,-6.0);
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      comp/.style={draw=senacblue,thick,fill=senacblue!10,minimum width=3.2cm,minimum height=1.1cm,align=center,font=\scriptsize},
+      nucleo/.style={comp,fill=senacorange!18,draw=senacorange,minimum width=4cm,minimum height=2.7cm},
+      artefato/.style={draw=gray!70,fill=white,minimum width=2.9cm,minimum height=0.6cm,align=center,font=\scriptsize},
+      rot/.style={font=\tiny,align=center}]
+    % Componentes
+    \node[comp]     (cv) at (1.8,-1.0)  {\textit{«component»}\\\textbf{OpenCV}\\lê e grava o vídeo};
+    \node[comp]     (nv) at (1.8,-2.8)  {\textit{«component»}\\\textbf{NVML}\\pico de VRAM a cada 1 ms};
+    \node[nucleo]   (mo) at (7,-1.9)    {\textit{«component»}\\\textbf{Motor C++}\\(\texttt{sepconv\_engine})\\[3pt]aloca os \textit{buffers} na VRAM\\uma única vez; blocos e precisão\\(v2 e v3); tempo por eventos CUDA};
+    \node[comp]     (ox) at (12.2,-1.0) {\textit{«component»}\\\textbf{ONNX Runtime}\\CUDA Execution Provider};
+    \node[comp]     (kc) at (12.2,-2.8) {\textit{«component»}\\\textbf{\textit{Kernels} CUDA próprios}\\pré-processamento e síntese};
+    \node[artefato] (md) at (12.2,0.55) {\textit{«artifact»} modelo \texttt{.onnx}\\(FP32 ou FP16)};
+    % Ícone de componente no canto de cada caixa
+    \foreach \n in {cv,nv,mo,ox,kc} {
+      \draw[senacblue] ([xshift=-0.42cm,yshift=-0.1cm]\n.north east) rectangle ++(0.28,-0.32);
+      \draw[senacblue,fill=white] ([xshift=-0.49cm,yshift=-0.16cm]\n.north east) rectangle ++(0.14,-0.06);
+      \draw[senacblue,fill=white] ([xshift=-0.49cm,yshift=-0.3cm]\n.north east) rectangle ++(0.14,-0.06);
     }
-    \draw[msg] (3.6,-0.85) -- node[rot]{1. lê os quadros $t$ e $t+1$} (0,-0.85);
-    \draw[msg] (3.6,-1.45) -- node[rot]{2. cópia Host $\rightarrow$ Device (PCIe)} (7.8,-1.45);
-    \draw[msg] (3.6,-2.05) -- node[rot]{3. pré-processamento} (7.8,-2.05);
-    \draw[senacorange,thick,rounded corners=1pt] (3.1,-2.35) rectangle (12.5,-4.75);
-    \node[fill=senacorange,text=white,font=\scriptsize\bfseries,anchor=north west,inner sep=2pt] at (3.1,-2.35) {loop: cada bloco (v2 e v3)};
-    \draw[msg] (3.6,-2.95) -- node[rot]{4. \texttt{Run()} com \textit{I/O binding}} (12,-2.95);
-    \draw[msg] (12,-3.55) -- node[rot]{5. inferência $\rightarrow$ filtros 1D na VRAM} (7.8,-3.55);
-    \draw[ret] (12,-4.05) -- node[rot,pos=0.78]{filtros prontos} (3.6,-4.05);
-    \draw[msg] (3.6,-4.5) -- node[rot]{6. síntese separável} (7.8,-4.5);
-    \draw[ret] (7.8,-5.2) -- node[rot]{7. Device $\rightarrow$ Host: só o quadro final} (3.6,-5.2);
-    \draw[msg] (3.6,-5.8) -- node[rot]{8. grava o quadro} (0,-5.8);
+    % Interfaces à esquerda: fornecida (bola) pelo componente, requerida (soquete) pelo motor
+    \foreach \y/\txt in {-1.0/quadros\\de vídeo, -2.8/consulta\\da VRAM} {
+      \draw (3.4,\y) -- (3.83,\y);
+      \draw (3.95,\y) circle (0.12);
+      \draw ([shift={(0,0.2)}]3.95,\y) arc (90:-90:0.2);
+      \draw (4.15,\y) -- (5.0,\y);
+      \node[rot,above] at (4.25,\y+0.18) {\txt};
+    }
+    % Interfaces à direita
+    \foreach \y/\txt in {-1.0/\texttt{Run()} com\\\textit{I/O binding}, -2.8/lança os\\\textit{kernels}} {
+      \draw (10.6,\y) -- (10.17,\y);
+      \draw (10.05,\y) circle (0.12);
+      \draw ([shift={(0,0.2)}]10.05,\y) arc (90:270:0.2);
+      \draw (9.85,\y) -- (9.0,\y);
+      \node[rot,above] at (9.8,\y+0.18) {\txt};
+    }
+    % Dependências
+    \draw[->,>=stealth,dashed,gray!80!black] (ox.north) -- node[rot,right]{«usa»} (md.south);
+    \draw[<->,>=stealth,dashed,senacblue] (ox.south) -- node[rot,right,align=left]{filtros 1D\\na VRAM} (kc.north);
   \end{tikzpicture}
-  \vspace{2pt}
+  \vspace{4pt}
 
   \raggedright\scriptsize
+  O ONNX Runtime escreve os filtros direto nos \textit{buffers} do motor (\textit{I/O binding}), e os \textit{kernels} os leem sem passar pela RAM.\\
   \textbf{Equivalência:} a saída do motor tem 93,67 dB de PSNR em relação à da original; só 0,003\% dos valores diferem, sempre em 1 nível.
 \end{frame}
 
