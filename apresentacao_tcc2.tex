@@ -4,7 +4,7 @@
 % Baseada no modelo apresentacao_tcc2.tex do repositório
 % afonsolelis/template_tcc_senac.
 %
-% 26 slides de conteúdo, mais capa, roteiro e encerramento.
+% 29 slides de conteúdo, mais capa, roteiro e encerramento.
 %
 % COMO COMPILAR (na raiz do repositório):
 %   pdflatex apresentacao_tcc2.tex
@@ -29,6 +29,7 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 \usepackage{appendixnumberbeamer}
+\usepackage{animate}
 
 % ---------------------------------------------------------------
 % TEMA E CORES
@@ -47,7 +48,10 @@
 \setbeamercolor{section in toc}{fg=senacblue}
 \setbeamercolor{itemize item}{fg=senacorange}
 \setbeamercolor{itemize subitem}{fg=senacorange}
-\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+% Título do slide = seção; subtítulo = tema do slide
+\setbeamercolor{framesubtitle}{fg=white!85!senacblue}
+\setbeamerfont{framesubtitle}{size=\footnotesize,series=\mdseries}
 \setbeamertemplate{frametitle}[default][left]
 
 \setbeamertemplate{footline}{%
@@ -156,9 +160,9 @@
 \end{frame}
 
 % ===============================================================
-\section{Introdução e problema}
+\section{Introdução}
 % ===============================================================
-\begin{frame}{Contexto: criar o quadro do meio}
+\begin{frame}{Introdução}{Contexto: criar o quadro do meio}
   \centering
   \includegraphics[width=\textwidth]{imagens/vfi_sequencia.pdf}
   \fontefig{elaborado pelo autor, com a sequência Beanbags do Middlebury (BAKER et al., 2011).}
@@ -170,7 +174,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Repetir, misturar ou interpolar?}
+\begin{frame}{Introdução}{Repetir, misturar ou interpolar?}
   \centering
   \includegraphics[width=\textwidth]{imagens/vfi_metodos.pdf}
   \fontefig{elaborado pelo autor, com a sequência Beanbags do Middlebury (BAKER et al., 2011).}
@@ -183,7 +187,45 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Filtros adaptativos: um filtro por pixel}
+% ===============================================================
+\section{Metodologia da pesquisa bibliográfica}
+% ===============================================================
+\begin{frame}{Metodologia da pesquisa bibliográfica}{Bases, critérios e seleção dos trabalhos}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Bases:} Google Scholar e IEEE Xplore.
+        \item \textbf{Período:} a partir de 2015; clássicos mantidos como fundamento.
+        \item \textbf{Inclusão:} VFI, convoluções adaptativas ou separáveis, fluxo óptico e inferência em GPU.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm,
+          etapa/.style={draw=senacblue,fill=senacblue!12,rounded corners=2pt,minimum height=0.48cm,font=\scriptsize,align=center},
+          seta/.style={->,thick,senacblue}]
+        \node[etapa,minimum width=5.6cm] (a) at (0,0) {\textbf{5.000} resultados nas bases};
+        \node[etapa,minimum width=4.8cm] (b) at (0,-0.75) {\textbf{60} pela leitura dos títulos};
+        \node[etapa,minimum width=4.0cm] (c) at (0,-1.5) {\textbf{20} após o filtro de 2015};
+        \node[etapa,minimum width=3.2cm] (d) at (0,-2.25) {\textbf{12} pela leitura dos resumos};
+        \node[etapa,minimum width=2.6cm] (e) at (0,-3.0) {\textbf{5} na fundamentação};
+        \node[etapa,minimum width=2.6cm,fill=senacorange!25,draw=senacorange] (f) at (0,-3.75) {\textbf{3} trabalhos correlatos};
+        \draw[seta] (a) -- (b); \draw[seta] (b) -- (c); \draw[seta] (c) -- (d); \draw[seta] (d) -- (e); \draw[seta] (e) -- (f);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \scriptsize
+  \textbf{Palavras-chave:} ("video frame interpolation" OR "frame interpolation") AND ("convolutional neural network" OR convolution);
+  ("video frame interpolation") AND ("adaptive convolution" OR "separable convolution");
+  ("video frame interpolation") AND ("optical flow" OR "deep learning").
+\end{frame}
+
+% ===============================================================
+\section{Fundamentação teórica}
+% ===============================================================
+\begin{frame}{Fundamentação teórica}{Filtros adaptativos: um filtro por pixel}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \includegraphics[width=\linewidth]{imagens/filtro_adaptativo.pdf}
@@ -201,7 +243,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Separabilidade: menos memória nos filtros}
+\begin{frame}{Fundamentação teórica}{Separabilidade: menos memória nos filtros}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{imagens/separabilidade.pdf}
@@ -225,7 +267,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{O gargalo: memória da GPU}
+\begin{frame}{Fundamentação teórica}{Memória da GPU: o gargalo}
   \centering
   \includegraphics[width=0.92\textwidth,height=0.5\textheight,keepaspectratio]{imagens/host_device.pdf}
   \vspace{4pt}
@@ -237,7 +279,10 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Trabalhos correlatos}
+% ===============================================================
+\section{Trabalhos correlatos}
+% ===============================================================
+\begin{frame}{Trabalhos correlatos}{Comparação com a literatura}
   \centering
   \footnotesize
   \renewcommand{\arraystretch}{1.25}
@@ -257,7 +302,10 @@
   \small O modelo é o mesmo do SepConv++: o que muda é como a inferência é executada.
 \end{frame}
 
-\begin{frame}{Problema e pergunta de pesquisa}
+% ===============================================================
+\section{Problema, objetivos e hipótese}
+% ===============================================================
+\begin{frame}{Problema, objetivos e hipótese}{Problema e pergunta de pesquisa}
   \begin{itemize}
     \item Modelos de VFI dependem de \textit{frameworks} de alto nível e exigem muita VRAM.
     \item Isso dificulta a execução em computadores com GPUs de consumo.
@@ -268,10 +316,7 @@
   \end{block}
 \end{frame}
 
-% ===============================================================
-\section{Objetivos e método}
-% ===============================================================
-\begin{frame}{Objetivos}
+\begin{frame}{Problema, objetivos e hipótese}{Objetivo geral e objetivos específicos}
   \footnotesize
   \begin{block}{Objetivo geral}
     Determinar em que medida um motor nativo em C++ e CUDA reduz a latência e o pico de VRAM em uma GPU de 8 GB, em relação à implementação original, mantendo a fidelidade visual.
@@ -288,7 +333,114 @@
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{Métricas de avaliação}
+\begin{frame}{Problema, objetivos e hipótese}{Hipótese e critérios de validação}
+  Um motor nativo reduz a latência e o pico de VRAM, sem degradar a fidelidade.
+  \vspace{8pt}
+
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lp{10.4cm}}
+    \toprule
+    \textbf{Critério} & \textbf{Condição, em cada resolução} \\
+    \midrule
+    \textbf{H1: latência} & Redução de pelo menos 10\%, com teste $t$ de Welch unilateral ($\alpha = 0{,}05$) \\
+    \textbf{H2: VRAM} & Pico de no máximo 90\% do pico da original, sem saturar a GPU \\
+    \textbf{H3: fidelidade} & Diferença média de até 0,1 dB de PSNR, 0,001 de SSIM e 0,5 de VMAF \\
+    \bottomrule
+  \end{tabular}
+  \vspace{8pt}
+
+  \raggedright
+  Os critérios valem para 720p e 1080p. As resoluções 1440p e 2160p mostram o que acontece quando a VRAM se esgota.
+\end{frame}
+
+% ===============================================================
+\section{Desenvolvimento}
+% ===============================================================
+\begin{frame}{Desenvolvimento}{Metodologia da pesquisa}
+  \small
+  \begin{itemize}
+    \item \textbf{Tipo:} estudo experimental comparativo.
+    \item \textbf{Referência (\textit{baseline}):} código original de Niklaus et al. (2021), em Python/PyTorch, sem alterações.
+    \item \textbf{Variáveis manipuladas:} implementação e resolução; depois, versão do motor e precisão.
+    \item \textbf{Variáveis medidas:} tempo por quadro, pico de VRAM, PSNR, SSIM e VMAF.
+    \item \textbf{Ambiente:} RTX 4060 Ti de 8 GB, i5-12400F, 16 GB de RAM, Windows 11.
+    \item \textbf{Análise da latência:} teste $t$ de Welch unilateral ($\alpha = 0{,}05$), porque são 27 medições por condição e as variâncias das duas implementações não são iguais.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Desenvolvimento}{Protocolo das baterias de testes}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      passo/.style={draw=senacblue,fill=senacblue!12,rounded corners=3pt,minimum width=4.1cm,minimum height=1.35cm,text width=3.8cm,align=center,font=\footnotesize},
+      seta/.style={->,thick,senacorange}]
+    \node[passo] (p1) at (0,1.8)    {\textbf{1. Trecho}\\61 quadros do trailer do GTA VI, sem cortes de cena};
+    \node[passo] (p2) at (4.7,1.8)  {\textbf{2. Resoluções}\\720p, 1080p, 1440p e 2160p, sem perdas (FFV1)};
+    \node[passo] (p3) at (9.4,1.8)  {\textbf{3. Entrada}\\só os quadros pares: vídeo de 15 FPS};
+    \node[passo] (p4) at (9.4,0)    {\textbf{4. Interpolação 2$\times$}\\original e motor geram o vídeo de 30 FPS};
+    \node[passo] (p5) at (4.7,0)    {\textbf{5. Desempenho}\\3 de aquecimento + 27 medições; VRAM pela NVML};
+    \node[passo,fill=senacorange!20,draw=senacorange] (p6) at (0,0) {\textbf{6. Fidelidade e critérios}\\sintetizados $\times$ reais; H1, H2 e H3};
+    \draw[seta] (p1) -- (p2);
+    \draw[seta] (p2) -- (p3);
+    \draw[seta] (p3) -- (p4);
+    \draw[seta] (p4) -- (p5);
+    \draw[seta] (p5) -- (p6);
+  \end{tikzpicture}
+  \vspace{8pt}
+
+  \raggedright\small
+  \begin{itemize}
+    \item O mesmo protocolo foi repetido em quatro baterias: v1, v2, v3 e as quatro combinações de implementação e precisão.
+    \item No Middlebury e no Vimeo-90K, só a fidelidade (PSNR e SSIM).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Desenvolvimento}{Como a fidelidade é medida no vídeo}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm,
+      quadro/.style={draw=senacblue,rounded corners=2pt,minimum width=1.05cm,minimum height=0.7cm,font=\footnotesize\bfseries},
+      par/.style={quadro,fill=senacblue!20},
+      impar/.style={quadro,fill=gray!15,draw=gray!60,text=gray!70!black},
+      criado/.style={quadro,fill=senacorange!35,draw=senacorange},
+      rotulo/.style={font=\footnotesize,align=right,anchor=east,text width=2.6cm},
+      mantem/.style={->,>=stealth,gray!60},
+      cria/.style={->,>=stealth,thick,senacorange},
+      compara/.style={<->,>=stealth,thick,dashed,senacblue}]
+    \node[rotulo] at (2.1,0)    {\textbf{Vídeo real}\\30 FPS};
+    \node[rotulo] at (2.1,-1.6) {\textbf{Entrada}\\só os pares, 15 FPS};
+    \node[rotulo] at (2.1,-3.2) {\textbf{Saída}\\30 FPS};
+    \foreach \i in {0,...,6} {
+      \pgfmathsetmacro{\x}{3+1.5*\i}
+      \ifodd\i
+        \node[impar]  (r\i) at (\x,0) {\i};
+        \node[criado] (s\i) at (\x,-3.2) {\i};
+      \else
+        \node[par] (r\i) at (\x,0) {\i};
+        \node[par] (e\i) at (\x,-1.6) {\i};
+        \node[par] (s\i) at (\x,-3.2) {\i};
+        \draw[mantem] (r\i) -- (e\i);
+        \draw[mantem] (e\i) -- (s\i);
+      \fi
+    }
+    \draw[cria] (e0) -- (s1);
+    \draw[cria] (e2) -- (s1);
+    \node[font=\scriptsize,text=senacorange,anchor=north] at (4.5,-3.6) {o modelo cria};
+    \draw[compara] (r3) -- (s3);
+    \draw[compara] (r5) -- (s5);
+    \node[font=\scriptsize,text=senacblue,fill=white,inner sep=1pt] at (7.5,-1.6) {compara};
+  \end{tikzpicture}
+  \vspace{8pt}
+
+  \raggedright\small
+  \begin{itemize}
+    \item Os quadros ímpares são retirados do vídeo e recriados pelo modelo a partir dos vizinhos pares.
+    \item Cada quadro criado é comparado com o quadro real que foi retirado: PSNR, SSIM e VMAF.
+    \item 61 quadros reais: 31 pares na entrada e 30 quadros criados e avaliados. Os pares da saída são cópias da entrada e ficam fora das métricas, assim como as tarjas pretas do vídeo.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Desenvolvimento}{Métricas de avaliação}
   \centering
   \footnotesize
   \renewcommand{\arraystretch}{1.0}
@@ -313,57 +465,7 @@
   Na fidelidade, o que importa é o motor e a original terem \destaque{os mesmos valores}.
 \end{frame}
 
-\begin{frame}{Hipótese e critérios de validação}
-  Um motor nativo reduz a latência e o pico de VRAM, sem degradar a fidelidade.
-  \vspace{8pt}
-
-  \centering
-  \small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{lp{10.4cm}}
-    \toprule
-    \textbf{Critério} & \textbf{Condição, em cada resolução} \\
-    \midrule
-    \textbf{H1: latência} & Redução de pelo menos 10\%, com teste $t$ de Welch unilateral ($\alpha = 0{,}05$) \\
-    \textbf{H2: VRAM} & Pico de no máximo 90\% do pico da original, sem saturar a GPU \\
-    \textbf{H3: fidelidade} & Diferença média de até 0,1 dB de PSNR, 0,001 de SSIM e 0,5 de VMAF \\
-    \bottomrule
-  \end{tabular}
-  \vspace{8pt}
-
-  \raggedright
-  Os critérios valem para 720p e 1080p. As resoluções 1440p e 2160p mostram o que acontece quando a VRAM se esgota.
-\end{frame}
-
-\begin{frame}{Método de pesquisa e cenário de testes}
-  \footnotesize
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Estudo experimental comparativo}
-      \begin{itemize}
-        \item \textbf{Variáveis manipuladas:} implementação, resolução e, depois, versão do motor e precisão.
-        \item \textbf{Variáveis medidas:} tempo por quadro, pico de VRAM, PSNR, SSIM e VMAF.
-        \item \textbf{Referência:} código original em Python/PyTorch.
-        \item \textbf{Ambiente:} RTX 4060 Ti de 8 GB, i5-12400F, 16 GB de RAM, Windows 11.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \textbf{Protocolo das baterias}
-      \begin{itemize}
-        \item Trecho de 61 quadros do trailer do GTA VI, em FFV1, de 720p a 2160p.
-        \item Vídeo de 15 para 30 FPS: os quadros sintetizados são comparados aos reais.
-        \item 27 medições após 3 de aquecimento (em 2160p, 3 após 1).
-        \item VRAM pela NVML; a partir da 3ª bateria, a cada 1 ms.
-        \item Qualidade também no Middlebury e no Vimeo-90K.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ===============================================================
-\section{Desenvolvimento}
-% ===============================================================
-\begin{frame}{Solução desenvolvida: três versões do motor}
+\begin{frame}{Desenvolvimento}{Solução desenvolvida: três versões do motor}
   \centering
   \begin{tikzpicture}[
       x=1cm,y=1cm,
@@ -388,50 +490,36 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Arquitetura do motor}
+\begin{frame}{Desenvolvimento}{Arquitetura do motor: diagrama de sequência (UML)}
   \centering
-  \begin{tikzpicture}[
-      x=1cm,y=1cm,
-      etapa/.style={draw=senacblue,rounded corners=2pt,minimum width=4.1cm,minimum height=1.25cm,align=center,font=\footnotesize,fill=gray!12},
-      vram/.style={etapa,fill=senacblue!15},
-      seta/.style={->,thick,senacblue}]
-    \node[etapa] (e1) at (0,2.1) {\textbf{1. Leitura (OpenCV)}\\quadros \textit{uint8} na RAM};
-    \node[vram]  (e2) at (4.7,2.1) {\textbf{2. Host $\rightarrow$ Device}\\cópia dos quadros via PCIe};
-    \node[vram]  (e3) at (9.4,2.1) {\textbf{3. Pré-processamento}\\\textit{kernel} CUDA: \textit{float} planar};
-    \node[vram]  (e4) at (9.4,0) {\textbf{4. Inferência}\\ONNX Runtime: 4 tensores 1D};
-    \node[vram]  (e5) at (4.7,0) {\textbf{5. Convolução separável}\\\textit{kernel} CUDA próprio};
-    \node[etapa] (e6) at (0,0) {\textbf{6. Device $\rightarrow$ Host}\\só o quadro final, e gravação};
-    \draw[seta] (e1) -- (e2);
-    \draw[seta] (e2) -- (e3);
-    \draw[seta] (e3) -- (e4);
-    \draw[seta] (e4) -- (e5);
-    \draw[seta] (e5) -- (e6);
+  \begin{tikzpicture}[x=1cm,y=0.88cm,
+      ator/.style={draw=senacblue,fill=senacblue!12,rounded corners=2pt,minimum width=2.6cm,minimum height=0.55cm,font=\scriptsize\bfseries,align=center},
+      msg/.style={->,>=stealth,thick,senacblue},
+      ret/.style={->,>=stealth,dashed,senacblue},
+      rot/.style={font=\scriptsize,above,inner sep=1.5pt}]
+    \foreach \x/\nome in {0/OpenCV, 3.6/Motor C++, 7.8/GPU: \textit{kernels} CUDA, 12/ONNX Runtime} {
+      \node[ator] at (\x,0) {\nome};
+      \draw[gray!70,dashed] (\x,-0.35) -- (\x,-6.0);
+    }
+    \draw[msg] (3.6,-0.85) -- node[rot]{1. lê os quadros $t$ e $t+1$} (0,-0.85);
+    \draw[msg] (3.6,-1.45) -- node[rot]{2. cópia Host $\rightarrow$ Device (PCIe)} (7.8,-1.45);
+    \draw[msg] (3.6,-2.05) -- node[rot]{3. pré-processamento} (7.8,-2.05);
+    \draw[senacorange,thick,rounded corners=1pt] (3.1,-2.35) rectangle (12.5,-4.75);
+    \node[fill=senacorange,text=white,font=\scriptsize\bfseries,anchor=north west,inner sep=2pt] at (3.1,-2.35) {loop: cada bloco (v2 e v3)};
+    \draw[msg] (3.6,-2.95) -- node[rot]{4. \texttt{Run()} com \textit{I/O binding}} (12,-2.95);
+    \draw[msg] (12,-3.55) -- node[rot]{5. inferência $\rightarrow$ filtros 1D na VRAM} (7.8,-3.55);
+    \draw[ret] (12,-4.05) -- node[rot,pos=0.78]{filtros prontos} (3.6,-4.05);
+    \draw[msg] (3.6,-4.5) -- node[rot]{6. síntese separável} (7.8,-4.5);
+    \draw[ret] (7.8,-5.2) -- node[rot]{7. Device $\rightarrow$ Host: só o quadro final} (3.6,-5.2);
+    \draw[msg] (3.6,-5.8) -- node[rot]{8. grava o quadro} (0,-5.8);
   \end{tikzpicture}
-  \vspace{8pt}
+  \vspace{2pt}
 
-  \raggedright\small
-  \begin{itemize}
-    \item Em azul, os estágios na VRAM: os dados só saem da GPU no quadro final.
-    \item \textit{I/O binding}: entradas e saídas do grafo apontam para \textit{buffers} já alocados na VRAM.
-  \end{itemize}
+  \raggedright\scriptsize
+  \textbf{Equivalência:} a saída do motor tem 93,67 dB de PSNR em relação à da original; só 0,003\% dos valores diferem, sempre em 1 nível.
 \end{frame}
 
-\begin{frame}{\textit{Kernel} de síntese e equivalência}
-  \small
-  \textbf{\textit{Kernel} CUDA próprio}
-  \begin{itemize}
-    \item Cada \textit{thread} calcula um pixel, combinando os filtros 1D e os dois quadros.
-    \item Os 51 coeficientes horizontais são lidos uma vez e reutilizados nas 51 linhas.
-    \item A borda é tratada limitando as coordenadas, sem copiar os quadros na VRAM.
-    \item O resultado já sai em 8 bits na GPU: só o quadro final volta para a RAM.
-  \end{itemize}
-  \vspace{6pt}
-  \begin{block}{Equivalência com a original}
-    93,67 dB de PSNR entre as saídas: 0,003\% dos valores diferem, sempre em 1 nível.
-  \end{block}
-\end{frame}
-
-\begin{frame}{v2: processamento em blocos}
+\begin{frame}{Desenvolvimento}{v2: processamento em blocos}
   \begin{columns}[T]
     \begin{column}{0.54\textwidth}
       \begin{tikzpicture}[scale=0.58, every node/.style={font=\scriptsize}]
@@ -458,7 +546,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{v3: alocador e meia precisão}
+\begin{frame}{Desenvolvimento}{v3: alocador e meia precisão}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \footnotesize
@@ -493,7 +581,7 @@
 % ===============================================================
 \section{Resultados e análise}
 % ===============================================================
-\begin{frame}{v1: latência}
+\begin{frame}{Resultados e análise}{v1: latência}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \includegraphics[width=\linewidth,height=6cm,keepaspectratio]{imagens/latencia.pdf}
@@ -511,7 +599,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{v1: consumo de VRAM}
+\begin{frame}{Resultados e análise}{v1: consumo de VRAM}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \includegraphics[width=\linewidth,height=6cm,keepaspectratio]{imagens/vram.pdf}
@@ -528,7 +616,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{v2: memória limitada pelo bloco}
+\begin{frame}{Resultados e análise}{v2: memória limitada pelo bloco}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \centering
@@ -547,7 +635,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{v3: FP16 com o quadro inteiro}
+\begin{frame}{Resultados e análise}{v3: FP16 com o quadro inteiro}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{imagens/latencia_fp16.pdf}
@@ -575,57 +663,37 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{As quatro combinações}
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrrrrrrr}
-    \toprule
-     & \multicolumn{2}{c}{\textbf{Python FP32}} & \multicolumn{2}{c}{\textbf{Python FP16}} & \multicolumn{2}{c}{\textbf{C++ FP32}} & \multicolumn{2}{c}{\textbf{C++ FP16}} \\
-    \textbf{Res.} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} \\
-    \midrule
-    720p & 176,0 & 2.146 & 132,3 & 1.837 & 133,6 & 2.940 & 80,2 & 1.555 \\
-    1080p & 405,5 & 4.585 & 303,9 & 3.801 & 306,0 & 4.888 & 183,0 & 3.057 \\
-    1440p & 1.343,7$^{*}$ & 6.721$^{*}$ & 543,6 & 6.583 & 2.635,3$^{*}$ & 7.231$^{*}$ & 329,0 & 4.771 \\
-    \bottomrule
-  \end{tabular}
-  \nota{\refdesempenho{} $^{*}$ VRAM saturada. O C++ FP32 em 1440p atingiu 96,5\% da capacidade, abaixo do limiar de 97\%, e foi tratado como saturado pelo tempo.}
-  \vspace{8pt}
-  \raggedright\small
-  \begin{itemize}
-    \item Comparar C++ em FP16 com Python em FP32 mistura dois efeitos.
-    \item A original roda em FP16 com \texttt{torch.autocast}, sem alterar o código.
-    \item Em FP16, o PyTorch alcança o motor em FP32: 303,9 ms contra 306,0 ms em 1080p.
-  \end{itemize}
+\begin{frame}{Resultados e análise}{De onde vem cada ganho}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{imagens/latencia_python_fp16.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{lrr}
+        \toprule
+        \textbf{Comparação (1080p)} & \textbf{Latência} & \textbf{VRAM} \\
+        \midrule
+        C++ $\times$ Python, FP32 & $-24{,}6\%$ & 107\% \\
+        C++ $\times$ Python, FP16 & $-39{,}8\%$ & 80\% \\
+        FP16 $\times$ FP32, Python & $-25{,}1\%$ & 83\% \\
+        FP16 $\times$ FP32, C++ & $-40{,}2\%$ & 63\% \\
+        \rowcolor{senacblue!15}
+        \textbf{C++ FP16 $\times$ Python FP32} & $\mathbf{-54{,}9\%}$ & \textbf{67\%} \\
+        \bottomrule
+      \end{tabular}
+      \nota{Latência: negativo indica redução ($p < 0{,}001$). VRAM: pico do primeiro como fração do segundo; 100\% indica consumo igual.}
+      \begin{itemize}
+        \item A original também rodou em FP16 (\texttt{torch.autocast}), sem alterar o código.
+        \item Na mesma precisão, o motor é \destaque{24\% mais rápido em FP32 e 40\% em FP16}.
+        \item Os dois fatores contam: nenhum explica sozinho os 55\%.
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{De onde vem cada ganho}
-  \centering
-  \footnotesize
-  \begin{tabular}{lcccc}
-    \toprule
-     & \multicolumn{2}{c}{\textbf{Latência}} & \multicolumn{2}{c}{\textbf{VRAM (fração)}} \\
-    \textbf{Comparação} & \textbf{720p} & \textbf{1080p} & \textbf{720p} & \textbf{1080p} \\
-    \midrule
-    C++ $\times$ Python, em FP32 & $-24{,}1\%$ & $-24{,}6\%$ & 137\% & 107\% \\
-    C++ $\times$ Python, em FP16 & $-39{,}4\%$ & $-39{,}8\%$ & 85\% & 80\% \\
-    \midrule
-    FP16 $\times$ FP32, no Python & $-24{,}8\%$ & $-25{,}1\%$ & 86\% & 83\% \\
-    FP16 $\times$ FP32, no C++ & $-40{,}0\%$ & $-40{,}2\%$ & 53\% & 63\% \\
-    \midrule
-    \rowcolor{senacblue!15}
-    \textbf{C++ FP16 $\times$ Python FP32} & $\mathbf{-54{,}4\%}$ & $\mathbf{-54{,}9\%}$ & \textbf{72\%} & \textbf{67\%} \\
-    \bottomrule
-  \end{tabular}
-  \nota{Latência: negativo indica redução; todas têm $p < 0{,}001$. VRAM: pico do primeiro termo como fração do pico do segundo; 100\% indica consumo igual. \reflimiares}
-  \raggedright\small
-  \begin{itemize}
-    \item \textbf{Os dois fatores contam}, e nenhum explica sozinho os 55\%.
-    \item \textbf{Memória:} em FP32 o motor gasta mais; em FP16, menos. Parte disso vem de manter os filtros em FP16 na síntese, parcela que não foi isolada.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Fidelidade visual}
+\begin{frame}{Resultados e análise}{Fidelidade visual}
   \begin{columns}[T]
     \begin{column}{0.46\textwidth}
       \includegraphics[width=\linewidth,height=5.4cm,keepaspectratio]{imagens/comparacao_quadro_1080p.pdf}
@@ -655,7 +723,15 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Análise frente à hipótese (720p / 1080p)}
+\begin{frame}{Resultados e análise}{Vídeo: quadro real, motor e original}
+  \centering
+  \animategraphics[controls,loop,height=0.6\textheight]{15}{imagens/video_gta/quadro_}{000}{089}
+  \fontefig{elaborado pelo autor, com quadros do trailer (ROCKSTAR GAMES, 2025).}
+  \raggedright\scriptsize
+  Em 1080p: no alto, os quadros inteiros; embaixo, um detalhe em tamanho real. Neste vídeo, o motor em FP16 levou 184,0 ms por quadro e a original, 407,0 ms. A animação roda no Adobe Acrobat Reader; em outros leitores, aparece o primeiro quadro.
+\end{frame}
+
+\begin{frame}{Resultados e análise}{Análise frente à hipótese (720p / 1080p)}
   \centering
   \small
   \renewcommand{\arraystretch}{1.2}
@@ -682,7 +758,7 @@
 % ===============================================================
 \section{Conclusão}
 % ===============================================================
-\begin{frame}{Resposta à pergunta de pesquisa}
+\begin{frame}{Conclusão}{Resposta à pergunta de pesquisa}
   \begin{block}{Afirmativa, com uma ressalva sobre a origem de cada ganho}
     Em 1080p, o motor em FP16 levou 183,0 ms contra 406,3 ms, com 67\% da VRAM e a mesma qualidade.
   \end{block}
@@ -695,7 +771,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Contribuições}
+\begin{frame}{Conclusão}{Contribuições}
   \small
   \begin{enumerate}
     \item Constatação medida: trocar linguagem e \textit{framework} reduz a latência, mas não reduz por si só a memória;
@@ -708,28 +784,22 @@
   \end{enumerate}
 \end{frame}
 
-\begin{frame}{Limitações e trabalhos futuros}
-  \footnotesize
+\begin{frame}{Conclusão}{Limitações e trabalhos futuros}
+  \small
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \textbf{Limitações}
       \begin{itemize}
-        \item Desempenho medido em um único trecho de 61 quadros, sem fixar os \textit{clocks}.
-        \item Em 2160p, só 3 medições e 4 quadros avaliados.
-        \item Python em FP16 só pelo \texttt{autocast}.
+        \item \textbf{Hardware:} uma GPU de 8 GB. A partir de 1440p, a original satura a VRAM; por isso, os critérios foram avaliados em 720p e 1080p.
+        \item Condição de controle não executada; a original foi medida só pelo tempo total.
         \item Vimeo-90K: 200 trios, de uma cópia pública.
-        \item Condição de controle não executada; original medida só pelo tempo total.
-        \item O limiar de 97\% deixou de sinalizar uma saturação.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
       \textbf{Trabalhos futuros}
       \begin{itemize}
         \item Reduzir o custo dos blocos: tamanho automático, formato fixo e margens menores.
-        \item Explicar por que o FP16 acelera mais o motor que o PyTorch, medindo por estágio.
-        \item Comparar com TensorRT e quantização em 8 bits.
-        \item Executar a condição de controle.
-        \item Ampliar a base: mais vídeos, Vimeo-90K completo e repetições das baterias.
+        \item Comparar o ONNX Runtime com o TensorRT e avaliar a quantização em 8 bits.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -753,7 +823,7 @@
 % ===============================================================
 \appendix
 
-\begin{frame}{Apoio: o que é FP16}
+\begin{frame}{Apoio}{O que é FP16}
   \centering
   \small
   \renewcommand{\arraystretch}{1.2}
@@ -776,7 +846,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Apoio: ambiente experimental}
+\begin{frame}{Apoio}{Ambiente experimental}
   \centering
   \footnotesize
   \renewcommand{\arraystretch}{1.15}
@@ -796,7 +866,7 @@
   \end{tabular}
 \end{frame}
 
-\begin{frame}{Apoio: resultados da v1}
+\begin{frame}{Apoio}{Resultados da v1}
   \centering
   \scriptsize
   \setlength{\tabcolsep}{3pt}
@@ -820,7 +890,7 @@
   \nota{$^{*}$ VRAM saturada: o excedente vai para a memória principal e não é contabilizado pela NVML. ms/quadro e VRAM: menor é melhor; FPS: maior é melhor. GPU de 8.188 MiB (8 GB), com 0,6 a 1,3 GB já ocupados antes de cada execução. \refqualidade}
 \end{frame}
 
-\begin{frame}{Apoio: resultados da v2}
+\begin{frame}{Apoio}{Resultados da v2}
   \centering
   \tiny
   \renewcommand{\arraystretch}{0.92}
@@ -856,7 +926,7 @@
   \nota{$^{*}$ VRAM saturada. ms/quadro e VRAM: menor é melhor; FPS: maior é melhor. GPU de 8.188 MiB (8 GB).}
 \end{frame}
 
-\begin{frame}{Apoio: resultados da v3}
+\begin{frame}{Apoio}{Resultados da v3}
   \centering
   \tiny
   \renewcommand{\arraystretch}{0.92}
@@ -892,7 +962,7 @@
   \nota{$^{*}$ VRAM saturada. ms/quadro e VRAM: menor é melhor; FPS: maior é melhor. GPU de 8.188 MiB (8 GB).}
 \end{frame}
 
-\begin{frame}{Apoio: estágios e PSNR por quadro}
+\begin{frame}{Apoio}{Estágios e PSNR por quadro}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
       \includegraphics[width=\linewidth,height=0.55\textheight,keepaspectratio]{imagens/etapas_cpp.pdf}
@@ -905,7 +975,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Apoio: fluxo óptico (RAFT)}
+\begin{frame}{Apoio}{Fluxo óptico (RAFT)}
   \centering
   \includegraphics[width=\textwidth,height=0.48\textheight,keepaspectratio]{imagens/fluxo_optico.pdf}
   \fontefig{elaborado pelo autor, com o RAFT da biblioteca torchvision e a sequência Beanbags (BAKER et al., 2011).}
@@ -917,7 +987,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Apoio: execução paralela na GPU (SIMT)}
+\begin{frame}{Apoio}{Execução paralela na GPU (SIMT)}
   \centering
   \includegraphics[width=\textwidth]{imagens/simt.pdf}
   \fontefig{elaborado pelo autor, com a sequência Beanbags (BAKER et al., 2011).}
@@ -929,7 +999,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Apoio: por que usar mais de uma métrica}
+\begin{frame}{Apoio}{Por que usar mais de uma métrica}
   \centering
   \includegraphics[width=\textwidth]{imagens/metricas.pdf}
   \fontefig{elaborado pelo autor, com a sequência Beanbags (BAKER et al., 2011).}
@@ -941,7 +1011,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Apoio: escolha da margem (1080p)}
+\begin{frame}{Apoio}{Escolha da margem (1080p)}
   \centering
   \small
   \begin{tabular}{rrrrr}
@@ -961,7 +1031,7 @@
   \nota{PSNR e diferença máxima em relação ao quadro inteiro, na reimplementação em PyTorch, em três pares de quadros. PSNR: $\infty$ indica saída idêntica. Dif. máx.: de 0 (idêntico) a 255 níveis.}
 \end{frame}
 
-\begin{frame}[fragile]{Apoio: trecho do \textit{kernel} de síntese}
+\begin{frame}[fragile]{Apoio}{Trecho do \textit{kernel} de síntese}
 \tiny
 \begin{verbatim}
 __device__ float accumulate_frame(const float* frame, const Filter* ver,
@@ -989,6 +1059,45 @@ __device__ float accumulate_frame(const float* frame, const Filter* ver,
 \normalsize
 \vspace{-4pt}
 Os dois laços aninhados mostram as $N^2$ multiplicações por pixel: a separabilidade reduz a memória, não as contas.
+\end{frame}
+
+\begin{frame}{Apoio}{\textit{Kernel} de síntese e equivalência}
+  \small
+  \textbf{\textit{Kernel} CUDA próprio}
+  \begin{itemize}
+    \item Cada \textit{thread} calcula um pixel, combinando os filtros 1D e os dois quadros.
+    \item Os 51 coeficientes horizontais são lidos uma vez e reutilizados nas 51 linhas.
+    \item A borda é tratada limitando as coordenadas, sem copiar os quadros na VRAM.
+    \item O resultado já sai em 8 bits na GPU: só o quadro final volta para a RAM.
+  \end{itemize}
+  \vspace{6pt}
+  \begin{block}{Equivalência com a original}
+    93,67 dB de PSNR entre as saídas: 0,003\% dos valores diferem, sempre em 1 nível.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Apoio}{As quatro combinações de implementação e precisão}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+     & \multicolumn{2}{c}{\textbf{Python FP32}} & \multicolumn{2}{c}{\textbf{Python FP16}} & \multicolumn{2}{c}{\textbf{C++ FP32}} & \multicolumn{2}{c}{\textbf{C++ FP16}} \\
+    \textbf{Res.} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} & \textbf{ms} & \textbf{MiB} \\
+    \midrule
+    720p & 176,0 & 2.146 & 132,3 & 1.837 & 133,6 & 2.940 & 80,2 & 1.555 \\
+    1080p & 405,5 & 4.585 & 303,9 & 3.801 & 306,0 & 4.888 & 183,0 & 3.057 \\
+    1440p & 1.343,7$^{*}$ & 6.721$^{*}$ & 543,6 & 6.583 & 2.635,3$^{*}$ & 7.231$^{*}$ & 329,0 & 4.771 \\
+    \bottomrule
+  \end{tabular}
+  \nota{\refdesempenho{} $^{*}$ VRAM saturada. O C++ FP32 em 1440p atingiu 96,5\% da capacidade, abaixo do limiar de 97\%, e foi tratado como saturado pelo tempo.}
+  \vspace{8pt}
+  \raggedright\small
+  \begin{itemize}
+    \item Comparar C++ em FP16 com Python em FP32 mistura dois efeitos.
+    \item A original roda em FP16 com \texttt{torch.autocast}, sem alterar o código.
+    \item Em FP16, o PyTorch alcança o motor em FP32: 303,9 ms contra 306,0 ms em 1080p.
+  \end{itemize}
 \end{frame}
 
 \end{document}
